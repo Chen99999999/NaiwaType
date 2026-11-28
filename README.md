@@ -2,7 +2,7 @@
 
 NaiwaType 是一个轻量、离线的 Windows 键鼠同步桌宠引擎，起初为让本地奶蛙皮肤跟着真实输入敲键、点鼠标而开发。角色画面从本地皮肤目录加载。透明窗口支持置顶与鼠标穿透，键帽实时响应物理键位。NaiwaType 由社区独立开发。
 
-**[下载 Windows 便携版](https://github.com/Chen99999999/NaiwaType/releases/download/v0.1.0/NaiwaType-v0.1.0-Windows.exe)** · [版本与 SHA-256](https://github.com/Chen99999999/NaiwaType/releases) · [报告问题](https://github.com/Chen99999999/NaiwaType/issues)
+**[下载奶蛙便携版（解压即用）](https://github.com/Chen99999999/NaiwaType/releases/download/v0.1.0/NaiwaType-v0.1.0-Windows-Naiwa.zip)** · [仅下载引擎](https://github.com/Chen99999999/NaiwaType/releases/download/v0.1.0/NaiwaType-v0.1.0-Windows.exe) · [版本与 SHA-256](https://github.com/Chen99999999/NaiwaType/releases) · [报告问题](https://github.com/Chen99999999/NaiwaType/issues)
 
 ## 功能
 
@@ -13,8 +13,8 @@ NaiwaType 是一个轻量、离线的 Windows 键鼠同步桌宠引擎，起初�
 
 ## 安装与使用
 
-1. 下载便携 EXE，核对 Release 附带的 SHA-256 后双击运行。
-2. 首次运行会显示可同步的键盘和鼠标。右键桌宠或托盘图标进入设置，选择已准备好的本地皮肤目录，然后应用。左键可拖动窗口。
+1. 下载奶蛙便携 ZIP，核对 Release 附带的 SHA-256 并解压整个目录，然后双击 `NaiwaType.exe`。同级皮肤会自动加载。
+2. 单独下载引擎的用户可通过「右键托盘图标 → 设置 → 选择本地皮肤」加载自己的皮肤。左键可拖动窗口。
 3. 单击角色互动，双击触发大笑效果。声音可在设置中切换。
 
 | 快捷键 | 操作 |
@@ -22,7 +22,7 @@ NaiwaType 是一个轻量、离线的 Windows 键鼠同步桌宠引擎，起初�
 | Ctrl+Alt+F8 | 切换鼠标穿透 |
 | Ctrl+Alt+F9 | 暂停或恢复全局输入监听 |
 
-此前 Windows 10 22H2 的自动化与冒烟测试覆盖了键鼠引擎。本次发布沿用该版本的引擎，将首次运行界面改为本地导入入口，未再次执行测试。便携 EXE 未进行代码签名。Windows 11、实体多显示器组合和登录自启动仍待实机验收。若快捷键被其他应用占用，可从托盘菜单操作。
+奶蛙便携包已在 Windows 10 22H2 验证自动加载、重启和键鼠同步。便携 EXE 未进行代码签名。Windows 11、实体多显示器组合和登录自启动仍待实机验收。若快捷键被其他应用占用，可从托盘菜单操作。
 
 ## 自定义皮肤
 
@@ -34,7 +34,7 @@ NaiwaType 是一个轻量、离线的 Windows 键鼠同步桌宠引擎，起初�
 | laugh/0001.png 等 | 可选。连续编号的动画帧，30 FPS，最多 600 帧 |
 | laugh.wav | 可选。动画音轨，建议使用 PCM WAV，最大 25 MiB |
 
-工具目录里的 [本地转换脚本](tools/import_naiwa.py) 适用于兼容的本地素材目录。脚本从指定目录读取文件，使用 Pillow 离线转换。已有本地完整版皮肤的用户可直接选择其中的素材目录并保留原来的姿势、眼部图层和大笑配音。公开下载只包含程序与源码。
+工具目录里的 [本地转换脚本](tools/import_naiwa.py) 适用于兼容的本地素材目录。脚本从指定目录读取文件，使用 Pillow 离线转换。已有本地完整版皮肤的用户可直接选择其中的素材目录并保留原来的姿势、眼部图层和大笑配音。公开便携 ZIP 提供来自 Codex Voice Input 的 MIT 授权奶蛙素材，并附带许可和署名。
 
 ## 隐私
 
@@ -56,6 +56,6 @@ NaiwaType 通过 Windows Raw Input 获取物理扫描码、鼠标状态和指针
 
 ## English
 
-NaiwaType is a lightweight, offline Windows desktop pet engine with a transparent overlay. It visualizes physical keyboard and mouse input in real time. Import a skin you have permission to use from a local folder. The public build opens without a character skin. Input state stays in memory for animation, and the app has no telemetry.
+NaiwaType is a lightweight, offline Windows desktop pet engine with a transparent overlay. It visualizes physical keyboard and mouse input in real time. Import a skin you have permission to use from a local folder. The portable ZIP includes an MIT-licensed Naiwa skin and loads it automatically. The standalone EXE supports local skin imports. Input state stays in memory for animation, and the app has no telemetry.
 
-Download the portable Windows executable above and run it directly. Use Ctrl+Alt+F8 to switch click-through, or Ctrl+Alt+F9 to pause input. The v0.1.0 binary is unsigned. The earlier engine passed tests on Windows 10. The public build with the updated first-run screen was not retested. Windows 11 and physical multi-monitor validation are pending.
+Download the portable Windows executable above and run it directly. Use Ctrl+Alt+F8 to switch click-through, or Ctrl+Alt+F9 to pause input. The v0.1.0 binary is unsigned. The portable bundle passed startup and desktop input tests on Windows 10. Windows 11 and physical multi-monitor validation are pending.
