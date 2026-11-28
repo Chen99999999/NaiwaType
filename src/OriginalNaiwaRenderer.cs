@@ -252,6 +252,12 @@ namespace NaiwaType
                 DrawFront(g, width, height, motion, now, step, pose, blink, bounce, guard);
                 return;
             }
+            if (Skin.Foot != null && !(pose == Pose.Laugh && Skin.FrameCount > 0))
+            {
+                DrawOriginalFootSkin(g, width, height, motion, now, pose, blink, bounce, guard);
+                return;
+            }
+            if (Skin.Foot != null) Skin.Foot.Reset();
             bool laughing = pose == Pose.Laugh && Skin.FrameCount > 0;
             float mouse = laughing ? 0 : motion.MouseReach(now);
             mouseLean += (32 * mouse - mouseLean) * step;
@@ -295,6 +301,53 @@ namespace NaiwaType
             if (guard) CompactGuard(g);
         }
 
+        internal int TrialHandsLanded { get; private set; }
+
+        private void DrawOriginalFootSkin(Graphics g, int width, int height, Motion motion, double now,
+            Pose pose, bool blink, float bounce, bool guard)
+        {
+            var foot = Skin.Foot;
+            if (guard) foot.Reset();
+            else
+            {
+                int button = motion.ActiveMouseButton(now);
+                foot.Advance(button, now, new PointF(274, 166),
+                    button >= 0 ? CompactContact(new Motion.Contact(-1, button, now)) : PointF.Empty);
+            }
+
+            float scale = .99f + .006f * bounce;
+            var dest = new RectangleF(91 - bounce + foot.ApproachOffset, 21 - bounce - foot.StepLift,
+                320 * scale, 305 * scale);
+            var joints = new[] { new PointF(dest.X + 119 * scale, dest.Y + 110 * scale),
+                new PointF(dest.X + 183 * scale, dest.Y + 111 * scale),
+                new PointF(dest.X + 177 * scale, dest.Y + 122 * scale) };
+            using (var lean = FrontLean(dest, 0, foot.Amount * 6.5f))
+            {
+                lean.TransformPoints(joints);
+                CompactMouse(g, motion, now, foot.LandedButton, foot.LandedButton >= 0 ? 1 : 0);
+                foot.Draw(g, joints[2], 0);
+                var state = g.Save();
+                g.SetClip(new Rectangle(0, 0, Layout.Width, 175), CombineMode.Intersect);
+                g.MultiplyTransform(lean);
+                g.DrawImage(Skin.Idle, dest);
+                OriginalEye(g, dest, blink || pose == Pose.Sleep, guard);
+                g.Restore(state);
+            }
+
+            var left = guard ? new Motion.Contact(-1, -1, 0) : motion.ContactFor(true, now, false);
+            var right = guard ? new Motion.Contact(-1, -1, 0) : motion.ContactFor(false, now, false);
+            float relaxed = foot.ApproachOffset * .72f;
+            PointF leftTip = leftTravel.Update(left, new PointF(CompactLeftRest.X + relaxed, CompactLeftRest.Y), now);
+            PointF rightTip = rightTravel.Update(right, new PointF(CompactRightRest.X + relaxed, CompactRightRest.Y), now);
+            bool leftLanded = left.Active && NearContact(leftTip, CompactContact(left));
+            bool rightLanded = right.Active && NearContact(rightTip, CompactContact(right));
+            TrialHandsLanded = (leftLanded ? 1 : 0) | (rightLanded ? 2 : 0);
+            Keyboard(g, motion, now, width, height, leftLanded ? -1 : left.KeyIndex, rightLanded ? -1 : right.KeyIndex);
+            OriginalArm(g, joints[0], leftTip, leftLanded ? .65f : 0, true);
+            OriginalArm(g, joints[1], rightTip, rightLanded ? .65f : 0, false);
+            if (guard) CompactGuard(g);
+        }
+
         private void DrawFront(Graphics g, int width, int height, Motion motion, double now,
             float step, Pose pose, bool blink, float bounce, bool guard)
         {
@@ -303,6 +356,8 @@ namespace NaiwaType
             {
                 leftTravel.Reset(FrontLeftRest);
                 rightTravel.Reset(FrontRightRest);
+                if (Skin.Foot != null) Skin.Foot.Reset();
+                TrialHandsLanded = 0;
                 frontShiftX = frontShiftY = frontMouseGrip = frontMousePress = 0;
                 var side = laugh ? new RectangleF(149, -6, 184, 175) : new RectangleF(92, 21 - bounce, 305, 291);
                 var trim = g.Save();
@@ -316,9 +371,17 @@ namespace NaiwaType
                 return;
             }
             var left = guard ? new Motion.Contact(-1, -1, 0) : motion.ContactFor(true, now);
-            var rightInput = guard ? new Motion.Contact(-1, -1, 0) : motion.ContactFor(false, now);
+            var foot = Skin.Foot;
+            int footButton = guard || foot == null ? -1 : motion.ActiveMouseButton(now);
+            if (foot != null)
+            {
+                if (guard) foot.Reset();
+                else foot.Advance(footButton, now, new PointF(276, 166),
+                    footButton >= 0 ? CompactContact(new Motion.Contact(-1, footButton, now)) : PointF.Empty);
+            }
+            var rightInput = guard ? new Motion.Contact(-1, -1, 0) : motion.ContactFor(false, now, foot == null);
             var right = rightInput;
-            double restingSince = guard ? double.NegativeInfinity : motion.MouseUseAt(now);
+            double restingSince = guard || foot != null ? double.NegativeInfinity : motion.MouseUseAt(now);
             if (!right.Active && !double.IsNegativeInfinity(restingSince))
                 right = new Motion.Contact(-1, 0, restingSince);
             PointF leftContact = left.Active ? CompactContact(left) : FrontLeftRest;
@@ -328,25 +391,41 @@ namespace NaiwaType
             frontShiftX += (shift.X - frontShiftX) * weight;
             frontShiftY += (shift.Y - frontShiftY) * weight;
             frontMouseGrip += ((right.MouseButton >= 0 ? 1 : 0) - frontMouseGrip) * Math.Min(1, 1.13f * step);
-            var dest = FrontBody(new PointF(frontShiftX, frontShiftY - bounce * 1.5f));
-            PointF leftTip = leftTravel.Update(left, new PointF(FrontLeftRest.X + frontShiftX * .8f, FrontLeftRest.Y), now);
-            PointF rightTip = rightTravel.Update(right, new PointF(FrontRightRest.X + frontShiftX * .8f, FrontRightRest.Y), now);
+            float approach = foot == null ? 0 : foot.ApproachOffset;
+            float stepLift = foot == null ? 0 : foot.StepLift;
+            var dest = FrontBody(new PointF(frontShiftX + approach, frontShiftY - bounce * 1.5f - stepLift));
+            // The free hands follow the weight shift. Active fingers retain the desk-space key target.
+            float relaxedTravel = approach * .72f;
+            float handLift = stepLift * .48f;
+            PointF leftTip = leftTravel.Update(left,
+                new PointF(FrontLeftRest.X + frontShiftX * .8f + relaxedTravel, FrontLeftRest.Y - handLift), now);
+            PointF rightTip = rightTravel.Update(right,
+                new PointF(FrontRightRest.X + frontShiftX * .8f + relaxedTravel, FrontRightRest.Y - handLift), now);
             var shoulders = new[] { FrontPose.Shoulder(dest, true), FrontPose.Shoulder(dest, false) };
-            var clipped = g.Save();
-            g.SetClip(new Rectangle(0, 0, Layout.Width, 176), CombineMode.Intersect);
-            using (var lean = FrontLean(dest, frontShiftX))
+            float footLean = foot == null ? 0 : foot.Amount * 6.5f;
+            var hip = new[] { new PointF(dest.X + dest.Width * .613f, dest.Y + 131) };
+            using (var lean = FrontLean(dest, frontShiftX, footLean))
             {
                 lean.TransformPoints(shoulders);
+                lean.TransformPoints(hip);
+                if (foot != null)
+                {
+                    CompactMouse(g, motion, now, foot.LandedButton, foot.LandedButton >= 0 ? 1 : 0);
+                    foot.Draw(g, hip[0], Skin.Front.HipTone);
+                }
+                var clipped = g.Save();
+                g.SetClip(new Rectangle(0, 0, Layout.Width, 176), CombineMode.Intersect);
                 g.MultiplyTransform(lean);
                 Skin.Front.DrawBody(g, dest);
                 FrontEyes(g, dest, blink, guard);
+                g.Restore(clipped);
             }
-            g.Restore(clipped);
             bool leftLanded = left.Active && NearContact(leftTip, leftContact);
             bool rightLanded = right.Active && NearContact(rightTip, rightContact);
+            TrialHandsLanded = (leftLanded ? 1 : 0) | (rightLanded && rightInput.KeyIndex >= 0 ? 2 : 0);
             bool mousePressed = rightLanded && rightInput.MouseButton >= 0;
             frontMousePress += ((mousePressed ? 1 : 0) - frontMousePress) * Math.Min(1, step * (mousePressed ? 1.85f : 1.08f));
-            CompactMouse(g, motion, now, mousePressed ? rightInput.MouseButton : -1, frontMousePress);
+            if (foot == null) CompactMouse(g, motion, now, mousePressed ? rightInput.MouseButton : -1, frontMousePress);
             Keyboard(g, motion, now, width, height, leftLanded ? -1 : left.KeyIndex, rightLanded ? -1 : right.KeyIndex);
             if (leftLanded) PalmShadow(g, leftTip);
             if (rightLanded) PalmShadow(g, rightTip);
@@ -360,10 +439,10 @@ namespace NaiwaType
             return new RectangleF(BodyCenter - BodySize / 2 + shift.X, 3 + shift.Y, BodySize, BodySize);
         }
 
-        internal static Matrix FrontLean(RectangleF sprite, float side)
+        internal static Matrix FrontLean(RectangleF sprite, float side, float footLean = 0)
         {
             var matrix = new Matrix();
-            matrix.RotateAt(side * .10f, new PointF(sprite.X + sprite.Width * .50f, sprite.Y + 142));
+            matrix.RotateAt(side * .10f - footLean, new PointF(sprite.X + sprite.Width * .50f, sprite.Y + 142));
             return matrix;
         }
 

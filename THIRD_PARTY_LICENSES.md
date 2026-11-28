@@ -9,3 +9,7 @@
 ## 奶蛙便携 ZIP
 
 公开便携 ZIP 随附 Codex Voice Input 项目作者制作的奶蛙待机帧、动画帧及笑声。这些素材由该项目明确按 MIT 许可分发。NaiwaType 将帧的透明画布调整为 320 × 305，并以重复帧调整播放帧率。笑声保留原始 WAV。许可文本和素材声明随包提供。 [素材授权声明](https://github.com/liaosongjie/Codex-Voice-Input/blob/1737c34388a24330f526fc522bbd458c46d3e78c/assets/pet/ASSET-NOTICE.md) · [上游 MIT 许可证](https://github.com/liaosongjie/Codex-Voice-Input/blob/1737c34388a24330f526fc522bbd458c46d3e78c/LICENSE)
+
+### v0.2.0 脚部纹理
+
+公开包的 foot-source.png 从同一上游提交的 assets/pet/listen/012.png 仿射取样。随包保留上游 MIT 文本和素材声明。该许可适用于上述公开包素材。 [上游素材声明](https://github.com/liaosongjie/Codex-Voice-Input/blob/1737c34388a24330f526fc522bbd458c46d3e78c/assets/pet/ASSET-NOTICE.md)

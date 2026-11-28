@@ -11,6 +11,7 @@ namespace NaiwaType
     {
         public readonly Bitmap Idle, Backing, Pupil, Palm;
         public readonly FrontPose Front;
+        public readonly OriginalFootReach Foot;
         public readonly bool OriginalLayout;
         public readonly string Folder;
         public readonly int FrameCount;
@@ -32,6 +33,8 @@ namespace NaiwaType
                     string torso = Path.Combine(folder, "torso-front.png");
                     if (File.Exists(front)) Front = new FrontPose(front, File.Exists(torso) ? torso : null);
                     else Palm = CharacterRenderer.ExtractPalm(Idle);
+                    string foot = Path.Combine(folder, "foot-source.png");
+                    if (File.Exists(foot)) Foot = new OriginalFootReach(Read(foot));
                 }
                 string backing = Path.Combine(folder, "eye-backing.png");
                 string pupil = Path.Combine(folder, "eye-pupil.png");
@@ -85,6 +88,7 @@ namespace NaiwaType
             if (Pupil != null) Pupil.Dispose();
             if (Palm != null) Palm.Dispose();
             if (Front != null) Front.Dispose();
+            if (Foot != null) Foot.Dispose();
         }
     }
 

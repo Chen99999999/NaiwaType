@@ -110,6 +110,7 @@ namespace NaiwaType
         private readonly string diagnosticFolder;
         private int frames, rawChanges;
         private bool mouseEvidence;
+        private bool footStepSeen, footReturnSeen;
         private bool mouseReadyEvidence;
         private double metricStart, rawFirst = -1, benchmarkUntil;
         private TimeSpan cpuStart;
@@ -328,7 +329,32 @@ namespace NaiwaType
                 rawFirst = -1;
                 if (latencies.Count == 5) surface.Bitmap.Save(Path.Combine(diagnosticFolder, "run-input.png"));
             }
-            if (!mouseEvidence && renderer.Skin != null && renderer.Skin.Front != null)
+            if (renderer.Skin != null && renderer.Skin.Foot != null)
+            {
+                int landed = renderer.Skin.Foot.LandedButton;
+                if (landed >= 0 && renderer.Skin.Foot.ApproachOffset > 95) footStepSeen = true;
+                if (footStepSeen && !footReturnSeen && renderer.Skin.Foot.ApproachOffset == 0)
+                {
+                    surface.Bitmap.Save(Path.Combine(diagnosticFolder, "foot-return.png"));
+                    footReturnSeen = true;
+                }
+                if (landed >= 0)
+                {
+                    string click = Path.Combine(diagnosticFolder, "foot-press-" + landed + ".png");
+                    if (!File.Exists(click)) surface.Bitmap.Save(click);
+                    if (!motion.ContactFor(true, t, false).Active && !motion.ContactFor(false, t, false).Active)
+                    {
+                        string relaxed = Path.Combine(diagnosticFolder, "foot-relaxed.png");
+                        if (!File.Exists(relaxed)) surface.Bitmap.Save(relaxed);
+                    }
+                }
+                if (renderer.TrialHandsLanded == 3)
+                {
+                    string typing = Path.Combine(diagnosticFolder, landed < 0 ? "both-hands.png" : "typing-and-foot.png");
+                    if (!File.Exists(typing)) surface.Bitmap.Save(typing);
+                }
+            }
+            if (!mouseEvidence && renderer.Skin != null && renderer.Skin.Front != null && renderer.Skin.Foot == null)
             {
                 var contact = motion.ContactFor(false, t);
                 if (contact.MouseButton >= 0 && t - contact.Since >= .098)

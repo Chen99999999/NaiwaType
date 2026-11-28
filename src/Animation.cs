@@ -170,7 +170,20 @@ namespace NaiwaType
         public bool KeyDown(int i, double t) { return down[i] || t < expires[i]; }
         public bool MouseDown(int i, double t) { return mouseDown[i] || t < mouseExpires[i]; }
 
-        public Contact ContactFor(bool left, double t)
+        public int ActiveMouseButton(double t)
+        {
+            int selected = t < WheelUntil ? 3 : -1;
+            double latest = selected < 0 ? double.NegativeInfinity : wheelAt;
+            for (int i = 0; i < mouseDown.Length; i++)
+            {
+                if (!MouseDown(i, t) || mousePressTimes[i] <= latest) continue;
+                latest = mousePressTimes[i];
+                selected = i;
+            }
+            return selected;
+        }
+
+        public Contact ContactFor(bool left, double t, bool includeMouse = true)
         {
             double since = double.NegativeInfinity;
             int index = -1;
@@ -180,7 +193,7 @@ namespace NaiwaType
                 index = i;
                 since = strikeTimes[i];
             }
-            if (!left)
+            if (!left && includeMouse)
             {
                 int button = -1;
                 for (int i = 0; i < mouseDown.Length; i++)

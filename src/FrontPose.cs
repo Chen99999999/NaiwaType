@@ -20,6 +20,7 @@ namespace NaiwaType
         private static readonly float[] TextureRadius = { 66, 72, 74, 76, 74, 69, 76, 87, 89, 92 };
         private static readonly float[] ArmRadius = { 15, 16, 15, 14.5f, 14, 13, 12.5f, 14.8f, 16.4f, 16.8f };
         private readonly Bitmap body;
+        public uint HipTone { get; private set; }
         private readonly Bitmap hands = new Bitmap(W, H, PixelFormat.Format32bppPArgb);
         private readonly int[] pixels = new int[W * H];
         private readonly int[] foreground = new int[W * H];
@@ -67,6 +68,7 @@ namespace NaiwaType
             {
                 uint[] art = LoadTexture(path);
                 int[] torso = TorsoPixels(art, torsoPath == null ? null : LoadTexture(torsoPath, false));
+                HipTone = PelvisTone(torso);
                 left = new Limb(IsolateLimb(art, torso, false), false);
                 right = new Limb(IsolateLimb(art, torso, true), true);
                 body = new Bitmap(Art, Art, PixelFormat.Format32bppPArgb);
@@ -204,6 +206,21 @@ namespace NaiwaType
             return result;
         }
 
+        private static uint PelvisTone(int[] torso)
+        {
+            int red = 0, green = 0, blue = 0, count = 0;
+            for (int y = (int)(Art * .413f); y < (int)(Art * .501f); y++)
+                for (int x = (int)(Art * .693f); x < (int)(Art * .733f); x++)
+                {
+                    uint p = (uint)torso[y * Art + x];
+                    int r = (int)((p >> 16) & 255), g = (int)((p >> 8) & 255), b = (int)(p & 255);
+                    if (p >> 24 < 246 || r - g < 15 || g - b < 41) continue;
+                    red += r; green += g; blue += b; count++;
+                }
+            return count == 0 ? 0 : 0xff000000u | ((uint)(red / count) << 16) |
+                ((uint)(green / count) << 8) | (uint)(blue / count);
+        }
+
         private static uint MatchShoulder(uint sample, uint color, float amount)
         {
             int alpha = (int)(sample >> 24);
@@ -235,13 +252,13 @@ namespace NaiwaType
                     g.FillClosedCurve(Brushes.White, border, FillMode.Winding, .24f);
                 }
                 uint[] result = Read(mask);
-                int shoulderAt = (int)(Art * .324f) * Art + (int)(Art * (mirror ? .611f : .389f));
+                int shoulderAt = (int)(Art * .338f) * Art + (int)(Art * (mirror ? .638f : .362f));
                 uint shoulderTone = WithOpaqueColor(unchecked((uint)torso[shoulderAt]), 0xfff8c53fu);
                 for (int y = 0; y < Art; y++)
                 {
                     float v = (float)y / Art;
                     float rootFade = Smooth((v - .285f) / .071f);
-                    float upperArm = .30f * Smooth((v - .300f) / .046f) * (1 - Smooth((v - .427f) / .061f));
+                    float upperArm = .57f * (1 - Smooth((v - .346f) / .071f));
                     for (int x = 0; x < Art; x++)
                     {
                         int i = y * Art + x;
@@ -336,6 +353,7 @@ namespace NaiwaType
             elbow = BendElbow(root, wrist, side);
             limb.Centers[1] = Interpolate(root, elbow, .18f);
             limb.Centers[2] = Interpolate(root, elbow, .39f);
+            limb.Centers[2].Y += 2.3f * Smooth((distance - 43) / 66);
             limb.Centers[3] = Interpolate(root, elbow, .68f);
             limb.Centers[4] = elbow;
             limb.Centers[5] = Interpolate(elbow, wrist, .52f);
@@ -361,7 +379,7 @@ namespace NaiwaType
                     int j = i * 2 + sideIndex;
                     limb.Mesh[j] = new Vertex { X = limb.Path[i].X + n.X * signed,
                         Y = limb.Path[i].Y + n.Y * signed, U = limb.Uv[j].X, V = limb.Uv[j].Y,
-                        Opacity = Smooth(at / 1.32f) };
+                        Opacity = Smooth(at / 1.62f) };
                     minX = Math.Min(minX, limb.Mesh[j].X);
                     minY = Math.Min(minY, limb.Mesh[j].Y);
                     maxX = Math.Max(maxX, limb.Mesh[j].X);

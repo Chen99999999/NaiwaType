@@ -377,6 +377,22 @@ namespace NaiwaType
             return new Packet { Fields = new Slots { Mouse = new MousePacket { Flags = flags, Data = data } } };
         }
 
+        [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+        [DllImport("user32.dll")] private static extern bool AttachThreadInput(uint thread, uint target, bool attach);
+        [DllImport("user32.dll")] private static extern bool BringWindowToTop(IntPtr window);
+        private static void FocusTestWindow(IntPtr window)
+        {
+            uint ignored;
+            uint previous = GetWindowThreadProcessId(GetForegroundWindow(), out ignored);
+            uint current = GetCurrentThreadId();
+            bool joined = previous != 0 && previous != current && AttachThreadInput(current, previous, true);
+            try
+            {
+                BringWindowToTop(window);
+                SetForegroundWindow(window);
+            }
+            finally { if (joined) AttachThreadInput(current, previous, false); }
+        }
         private static void Desktop(string executable, string folder, string skin)
         {
             Windows.SetProcessDpiAwarenessContext(new IntPtr(-4));
@@ -416,13 +432,14 @@ namespace NaiwaType
                     var at = Cursor.Position;
                     int batches = 0;
                     bool mouseTrial = false;
-                    bool pointerTrial = false, movedClick = false;
+                    bool pointerTrial = false, movedClick = false, rightTrial = false, wheelTrial = false; 
+                    int simultaneous = 0;
                     ushort[] leftKeys = { 0x1e, 0x21, 0x10, 0x2c };
                     ushort[] rightKeys = { 0x24, 0x18, 0x32, 0x53 };
                     try
                     {
                         sink.Activate();
-                        SetForegroundWindow(sink.Handle);
+                        FocusTestWindow(sink.Handle);
                         Cursor.Position = new Point(area.Left + 95, area.Top + 130);
                         watch.Restart();
                         while (watch.ElapsedMilliseconds < 8200 && !pet.HasExited)
@@ -447,6 +464,32 @@ namespace NaiwaType
                                 movedClick = true;
                                 input = new[] { MouseEvent(2), MouseEvent(4) };
                             }
+                            else if (skin != null && watch.ElapsedMilliseconds >= 2700 && watch.ElapsedMilliseconds < 2950)
+                            {
+                                if (rightTrial) { Thread.Sleep(16); continue; }
+                                rightTrial = true;
+                                input = new[] { MouseEvent(8), MouseEvent(16) };
+                            }
+                            else if (skin != null && watch.ElapsedMilliseconds >= 3400 && watch.ElapsedMilliseconds < 3650)
+                            {
+                                if (wheelTrial) { Thread.Sleep(16); continue; }
+                                wheelTrial = true;
+                                input = new[] { MouseEvent(0x800, 120) };
+                            }
+                            else if (skin != null && watch.ElapsedMilliseconds >= 4120 && watch.ElapsedMilliseconds < 4540)
+                            {
+                                if (simultaneous == 0)
+                                {
+                                    simultaneous = 1;
+                                    input = new[] { KeyEvent(0x1e, false), KeyEvent(0x24, false), MouseEvent(2) };
+                                }
+                                else if (simultaneous == 1 && watch.ElapsedMilliseconds >= 4440)
+                                {
+                                    simultaneous = 2;
+                                    input = new[] { KeyEvent(0x1e, true), KeyEvent(0x24, true), MouseEvent(4) };
+                                }
+                                else { Thread.Sleep(16); continue; }
+                            }
                             else
                             {
                                 int cursor = watch.ElapsedMilliseconds > 950 ? (batches / 2) % leftKeys.Length : 0;
@@ -468,7 +511,15 @@ namespace NaiwaType
                     Check(File.Exists(Path.Combine(folder, "run-input.png")), "OS-generated input reached the Raw Input window");
                     using (var typing = new Bitmap(Path.Combine(folder, "run-input.png")))
                         SaveAgainstBackground(typing, Path.Combine(folder, "run-input-light.png"), Color.FromArgb(250, 249, 246));
-                    if (skin != null && File.Exists(Path.Combine(skin, "typing-front.png")))
+                    if (skin != null && File.Exists(Path.Combine(skin, "foot-source.png")))
+                    {
+                        Check(File.Exists(Path.Combine(folder, "foot-return.png")), "Stepped toward the mouse and returned to the original anchor");
+                        Check(File.Exists(Path.Combine(folder, "both-hands.png")), "Both hands reached their selected physical keys");
+                        Check(File.Exists(Path.Combine(folder, "typing-and-foot.png")), "Both hands and the foot landed in the same frame");
+                        foreach (int button in new[] { 0, 1, 3 })
+                            Check(File.Exists(Path.Combine(folder, "foot-press-" + button + ".png")), "Foot reached physical mouse button " + button);
+                    }
+                    if (skin != null && File.Exists(Path.Combine(skin, "typing-front.png")) && !File.Exists(Path.Combine(skin, "foot-source.png")))
                     {
                         Check(File.Exists(Path.Combine(folder, "run-mouse.png")), "OS mouse input produced a sustained mouse contact");
                         Check(File.Exists(Path.Combine(folder, "run-mouse-ready.png")), "Pointer movement settled the hand on the mouse before a click");
@@ -517,3 +568,4 @@ namespace NaiwaType
         }
     }
 }
+
