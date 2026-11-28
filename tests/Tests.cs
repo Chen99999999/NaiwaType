@@ -63,9 +63,9 @@ namespace NaiwaType
                 PointF leftClick = CharacterRenderer.CompactContact(new Motion.Contact(-1, 0, 0));
                 PointF rightClick = CharacterRenderer.CompactContact(new Motion.Contact(-1, 1, 0));
                 Check(mouseShell.X > 410 && bitmap.GetPixel((int)mouseShell.X, (int)mouseShell.Y).A == 255 &&
-                    bitmap.GetPixel(65, 180).A == 0 && CharacterRenderer.MouseAxis.Y > 0 &&
-                    leftClick.X < rightClick.X && leftClick.Y > mouseShell.Y && rightClick.Y > mouseShell.Y,
-                    "Right-side mouse buttons face the viewer and still match screen left and right");
+                    bitmap.GetPixel(65, 180).A == 0 && CharacterRenderer.MouseAxis.Y < 0 &&
+                    leftClick.X < rightClick.X && leftClick.Y < mouseShell.Y && rightClick.Y < mouseShell.Y,
+                    "Reversed mouse buttons retain screen left and right");
                 if (renderer.Skin.Front != null)
                 {
                     AssertTorsoSilhouette(renderer.Skin.Front);
@@ -257,6 +257,10 @@ namespace NaiwaType
         private static void TestMotion()
         {
             var m = new Motion();
+            PointF top = CharacterRenderer.CompactMousePoint(50, 147);
+            PointF bottom = CharacterRenderer.CompactMousePoint(50, 227);
+            Check(Math.Abs(top.Y - 142.04f) < .02f && Math.Abs(bottom.Y - 212.44f) < .02f &&
+                Math.Abs(top.X - 445) < .02f && Math.Abs(bottom.X - 445) < .02f, "Reversal preserves the original mouse bounds");
             Check(Layout.Keys.Count >= 100 && Layout.Keys.Count == Layout.Index.Count, "Unique scan codes on a full deck");
             Check(!m.Keyboard(0x3ff, true, .9), "Unknown scans do not change the model");
             Check(m.Current(.5) == Pose.Idle, "Idle at startup");

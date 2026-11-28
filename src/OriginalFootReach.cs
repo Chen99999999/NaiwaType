@@ -85,8 +85,8 @@ namespace NaiwaType
         public void Draw(Graphics g, PointF hip, uint hipTone)
         {
             if (amount <= .026f || toe.X - hip.X < 10) return;
-            var ankle = new PointF(toe.X - 15, toe.Y - 8);
-            var knee = new PointF(hip.X + (toe.X - hip.X) * .54f, Math.Max(hip.Y + 30, toe.Y + 4));
+            var ankle = new PointF(toe.X - 15, toe.Y + 7);
+            var knee = new PointF(hip.X + (toe.X - hip.X) * .54f, Math.Max(hip.Y + 26, toe.Y + 16));
             var thighControl = new PointF(hip.X + (knee.X - hip.X) * .17f, knee.Y - 11);
             var shinControl = new PointF(knee.X + (ankle.X - knee.X) * .57f, knee.Y - 1);
             for (int i = 0; i <= 5; i++)
@@ -100,7 +100,7 @@ namespace NaiwaType
                 center[i] = Mix(Mix(knee, shinControl, t), Mix(shinControl, ankle, t), t);
             }
             center[9] = toe;
-            center[10] = new PointF(toe.X + 3, toe.Y + 5);
+            center[10] = new PointF(toe.X + 4, toe.Y - 4);
 
             for (int i = 0; i < Rows.Length; i++)
             {

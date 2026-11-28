@@ -13,8 +13,8 @@ namespace NaiwaType
         private static readonly Color HandLight = Color.FromArgb(241, 183, 50);
         private static readonly Color HandShadow = Color.FromArgb(181, 118, 34);
         private const float MouseSize = .88f;
-        private static readonly PointF MousePivot = new PointF(50, 185);
-        internal static readonly PointF MouseAxis = new PointF(0, 1);
+        private static readonly PointF MousePivot = new PointF(50, 187);
+        internal static readonly PointF MouseAxis = new PointF(0, -1);
         private const float BodyCenter = 241, BodySize = 290, ComfortReach = 55;
         private static readonly PointF FrontLeftRest = new PointF(208, 157);
         private static readonly PointF FrontRightRest = new PointF(267, 159);
@@ -102,8 +102,9 @@ namespace NaiwaType
         {
             var matrix = new Matrix();
             matrix.Translate(-MousePivot.X, -MousePivot.Y, MatrixOrder.Append);
-            matrix.Scale(MouseSize, -MouseSize, MatrixOrder.Append);
-            matrix.Translate(445, 179, MatrixOrder.Append);
+            matrix.Scale(MouseSize, MouseSize, MatrixOrder.Append);
+            // Keep the previous outer-shell center when mirroring its length.
+            matrix.Translate(445, 177.24f, MatrixOrder.Append);
             return matrix;
         }
 

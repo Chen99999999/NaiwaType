@@ -2,9 +2,9 @@
 
 NaiwaType 是一个轻量、离线的 Windows 键鼠同步桌宠引擎，起初为让本地奶蛙皮肤跟着真实输入敲键、点鼠标而开发。角色画面从本地皮肤目录加载。透明窗口支持置顶与鼠标穿透，键帽实时响应物理键位。NaiwaType 由社区独立开发。
 
-**[下载奶蛙便携版（解压即用）](https://github.com/Chen99999999/NaiwaType/releases/download/v0.2.0/NaiwaType-v0.2.0-Windows-Naiwa.zip)** · [仅下载引擎](https://github.com/Chen99999999/NaiwaType/releases/download/v0.2.0/NaiwaType-v0.2.0-Windows.exe) · [版本与 SHA-256](https://github.com/Chen99999999/NaiwaType/releases) · [报告问题](https://github.com/Chen99999999/NaiwaType/issues)
+**[下载奶蛙便携版（解压即用）](https://github.com/Chen99999999/NaiwaType/releases/download/v0.2.1/NaiwaType-v0.2.1-Windows-Naiwa.zip)** · [仅下载引擎](https://github.com/Chen99999999/NaiwaType/releases/download/v0.2.1/NaiwaType-v0.2.1-Windows.exe) · [版本与 SHA-256](https://github.com/Chen99999999/NaiwaType/releases) · [报告问题](https://github.com/Chen99999999/NaiwaType/issues)
 
-![公开版中奶蛙靠近鼠标并用右脚踩下](docs/images/naiwa-v0.2.0.png)
+![公开版中奶蛙用右脚踩向反转后的鼠标按钮](docs/images/naiwa-v0.2.1.png)
 
 ## 功能
 
@@ -60,4 +60,4 @@ NaiwaType 通过 Windows Raw Input 获取物理扫描码、鼠标状态和指针
 
 NaiwaType is a lightweight, offline Windows desktop pet engine with a transparent overlay. It visualizes physical keyboard and mouse input in real time. Import a skin you have permission to use from a local folder. The portable ZIP includes an MIT-licensed Naiwa skin and loads it automatically. The standalone EXE supports local skin imports. Input state stays in memory for animation, and the app has no telemetry.
 
-Download the portable Windows executable above and run it directly. Use Ctrl+Alt+F8 to switch click-through, or Ctrl+Alt+F9 to pause input. The v0.2.0 binary is unsigned. The portable bundle passed startup and desktop input tests on Windows 10. Windows 11 and physical multi-monitor validation are pending.
+Download the portable Windows executable above and run it directly. Use Ctrl+Alt+F8 to switch click-through, or Ctrl+Alt+F9 to pause input. The v0.2.1 binary is unsigned. The portable bundle passed startup and desktop input tests on Windows 10. Windows 11 and physical multi-monitor validation are pending.
